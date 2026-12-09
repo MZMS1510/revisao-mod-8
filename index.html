@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CC08 · Plataforma de Estudos — Inteli</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-header">
+        <a href="#/dashboard" class="brand">
+          <span class="brand-badge">CC08</span>
+          <span class="brand-text">
+            <strong>Studio de Estudos</strong>
+            <small>Inteli · Semanas 1–9</small>
+          </span>
+        </a>
+        <button class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <nav class="nav-section" aria-label="Modos de estudo">
+        <div class="nav-label">Estudo Ativo</div>
+        <a href="#/dashboard" class="nav-item" data-route="dashboard">
+          <span class="nav-icon" data-icon="home"></span>
+          <span>Painel &amp; Plano</span>
+        </a>
+        <a href="#/labs" class="nav-item" data-route="labs">
+          <span class="nav-icon" data-icon="flask"></span>
+          <span>Laboratórios</span>
+        </a>
+        <a href="#/flashcards" class="nav-item" data-route="flashcards">
+          <span class="nav-icon" data-icon="cards"></span>
+          <span>Flashcards SM-2</span>
+          <span class="nav-pill" id="nav-due-count">0</span>
+        </a>
+        <a href="#/simulado" class="nav-item" data-route="simulado">
+          <span class="nav-icon" data-icon="check"></span>
+          <span>Simulado &amp; Erros</span>
+          <span class="nav-pill warn" id="nav-mistake-count" hidden>0</span>
+        </a>
+        <a href="#/materiais" class="nav-item" data-route="materiais">
+          <span class="nav-icon" data-icon="folder"></span>
+          <span>Materiais &amp; Resumão</span>
+        </a>
+      </nav>
+
+      <nav class="nav-section" aria-label="Matérias do módulo">
+        <div class="nav-label">7 Matérias (até Sem. 9)</div>
+        <div id="sidebar-subjects"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-row">
+          <button class="btn btn-ghost btn-xs" id="btn-export-progress" title="Exportar progresso em JSON">Exportar</button>
+          <label class="btn btn-ghost btn-xs" for="input-import-progress" title="Importar backup JSON">Importar</label>
+          <input type="file" id="input-import-progress" accept=".json" hidden>
+        </div>
+        <small class="muted-note">100% offline · salvo no navegador</small>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="btn-open-sidebar" aria-label="Abrir menu">☰</button>
+          <div class="breadcrumb" id="breadcrumb">Painel de Estudos</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="search-trigger" id="btn-open-search" title="Buscar em todo o conteúdo (Ctrl+K)">
+            <span class="nav-icon" data-icon="search"></span>
+            <span class="hide-sm">Buscar conceito, fórmula...</span>
+            <kbd class="hide-sm">Ctrl+K</kbd>
+          </button>
+
+          <div class="pomodoro-widget" id="pomodoro-widget" title="Timer Pomodoro (clique para iniciar/pausar)">
+            <button class="pomo-btn" id="pomo-toggle" aria-label="Iniciar ou pausar Pomodoro">
+              <span class="pomo-dot" id="pomo-dot"></span>
+              <span id="pomo-time">25:00</span>
+            </button>
+            <button class="pomo-reset" id="pomo-reset" title="Reiniciar / alternar foco e pausa">↺</button>
+          </div>
+
+          <button class="icon-btn" id="btn-toggle-theme" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+            <span id="theme-icon">☀</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-main" class="app-main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Modal Busca Global -->
+  <div class="modal-backdrop" id="search-modal" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <div class="modal-header">
+        <h2 id="search-title" class="visually-hidden">Busca global</h2>
+        <div class="search-input-wrap">
+          <span class="nav-icon" data-icon="search"></span>
+          <input type="search" id="global-search-input" placeholder="Busque por 'Feistel', 'AMAT', 'POUR', 'Challenger', 'Q?JO!', 'Fitts', 'Yunus'..." autocomplete="off">
+        </div>
+        <button class="icon-btn" id="btn-close-search" aria-label="Fechar busca">✕</button>
+      </div>
+      <div class="modal-body" id="global-search-results">
+        <p class="muted">Digite pelo menos 2 caracteres para buscar em aulas, conceitos, flashcards, questões e arquivos originais.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Player de Video / Visualizador -->
+  <div class="modal-backdrop" id="media-modal" hidden>
+    <div class="modal-card modal-xl" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="media-modal-title">Material Original</h3>
+          <small id="media-modal-subtitle" class="muted"></small>
+        </div>
+        <div class="row-gap-sm">
+          <a id="media-modal-newtab" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir em nova aba ↗</a>
+          <button class="icon-btn" id="btn-close-media" aria-label="Fechar visualizador">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="media-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
