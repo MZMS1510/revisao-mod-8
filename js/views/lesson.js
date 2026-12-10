@@ -42,8 +42,8 @@ export function renderLessonView(container, subject, lesson, opts = {}) {
               <p class="muted" style="margin:0;font-size:0.9rem">${escapeHtml(lesson.summary)}</p>
             </div>
             <div class="stack-sm" style="min-width:210px">
-              <div class="row-between" style="font-size:0.82rem"><span>Domínio desta aula</span><strong>${mastery}%</strong></div>
-              <div class="progress-track"><div class="progress-fill" style="width:${mastery}%;background:${subject.color}"></div></div>
+              <div class="row-between" style="font-size:0.82rem"><span>Domínio desta aula</span><strong id="lesson-mastery-val">${mastery}%</strong></div>
+              <div class="progress-track"><div class="progress-fill" id="lesson-mastery-bar" style="width:${mastery}%;background:${subject.color}"></div></div>
               <button class="btn ${done ? 'btn-success' : 'btn-secondary'} btn-sm" id="btn-toggle-lesson-done">
                 ${done ? 'Aula Concluída ✓' : 'Marcar aula como concluída'}
               </button>
@@ -97,7 +97,18 @@ export function renderLessonView(container, subject, lesson, opts = {}) {
     const body = container.querySelector('#lesson-tab-body');
     if (activeTab === 'guide') renderGuideTab(body);
     else if (activeTab === 'lab') renderLabTab(body, lab);
-    else if (activeTab === 'cards') renderFlashcardsSession(body, { cards: lesson.flashcards || [], title: `Flashcards — ${lesson.title}`, showAllByDefault: true });
+    else if (activeTab === 'cards') renderFlashcardsSession(body, {
+      cards: lesson.flashcards || [],
+      title: `Flashcards — ${lesson.title}`,
+      showAllByDefault: true,
+      onReviewed: () => {
+        const m = studyState.getLessonMastery(lesson);
+        const valEl = container.querySelector('#lesson-mastery-val');
+        const barEl = container.querySelector('#lesson-mastery-bar');
+        if (valEl) valEl.textContent = `${m}%`;
+        if (barEl) barEl.style.width = `${m}%`;
+      }
+    });
     else renderQuizTab(body);
   }
 

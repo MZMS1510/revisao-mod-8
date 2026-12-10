@@ -687,19 +687,28 @@ code, pre, kbd { font-family: var(--font-mono); }
 .feedback-box.err { border-color: var(--danger); background: var(--danger-soft); }
 
 /* Flashcard 3D */
-.flashcard-scene { perspective: 1100px; max-width: 680px; margin: 16px auto; }
+.flashcard-scene { perspective: 1100px; width: 100%; max-width: 680px; margin: 16px auto; }
 .flashcard-card {
+  display: grid;
+  width: 100%;
   position: relative;
   min-height: 250px;
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
   cursor: pointer;
 }
+.flashcard-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
 .flashcard-card.flipped { transform: rotateY(180deg); }
 .flashcard-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 250px;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background: var(--bg-surface);
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -709,9 +718,15 @@ code, pre, kbd { font-family: var(--font-mono); }
   justify-content: center;
   align-items: center;
   text-align: center;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   box-shadow: var(--shadow-sm);
 }
+.flashcard-front { transform: rotateY(0deg); }
 .flashcard-back { transform: rotateY(180deg); background: var(--bg-surface-2); }
+.flashcard-card.flipped .flashcard-front { pointer-events: none; }
+.flashcard-card:not(.flipped) .flashcard-back { pointer-events: none; }
+.fc-rate-row[hidden] { display: none; }
 
 /* Interactive Labs */
 .lab-panel {
